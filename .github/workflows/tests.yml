@@ -1,7 +1,12 @@
 name: tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
 jobs:
-  phpunit:
+  core:
+    name: core (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -14,4 +19,37 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring
       - run: composer update --prefer-dist --no-interaction
+      - run: vendor/bin/phpunit --testsuite core
+
+  laravel:
+    name: laravel (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
+        laravel: ['11.*', '12.*']
+        include:
+          - { laravel: '11.*', testbench: '^9.0' }
+          - { laravel: '12.*', testbench: '^10.0' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring
+      - run: composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-interaction --no-update
+      - run: composer update --prefer-dist --no-interaction
       - run: vendor/bin/phpunit
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring
+      - run: composer require "orchestra/testbench:^10.0" "phpstan/phpstan:^2.0" --dev --no-interaction --no-update
+      - run: composer update --prefer-dist --no-interaction
+      - run: vendor/bin/phpstan analyse --no-progress

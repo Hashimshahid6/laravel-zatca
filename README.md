@@ -3,6 +3,7 @@
 [![tests](https://github.com/hashimshahid6/laravel-zatca/actions/workflows/tests.yml/badge.svg)](https://github.com/hashimshahid6/laravel-zatca/actions)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4)
 ![License](https://img.shields.io/badge/license-MIT-green)
+![Laravel](https://img.shields.io/badge/Laravel-11%20%7C%2012-ff2d20)
 
 ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 
@@ -73,7 +74,7 @@ echo (new \chillerlan\QRCode\QRCode)->render(Zatca::qr($time, $total, $vat)); //
 
 ```bash
 composer install
-vendor/bin/phpunit
+vendor/bin/phpunit --testsuite core
 # no Composer? run the dependency-free checks:
 php tests/smoke.php
 ```
@@ -88,7 +89,7 @@ The test suite includes a known sample payload, an Arabic round trip, and timezo
 - [ ] Clearance and reporting API client
 - [ ] Credit and debit notes
 
-Ideas and pull requests are welcome. Please open an issue first for larger changes.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md). Ideas and pull requests are welcome; please open an issue first for larger changes.
 
 ## License
 
