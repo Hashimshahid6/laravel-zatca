@@ -12,8 +12,7 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.5 || ^11.0",
-        "illuminate/support": "^10.0 || ^11.0 || ^12.0"
+        "phpunit/phpunit": "^10.5 || ^11.0"
     },
     "suggest": {
         "illuminate/support": "Needed for the Laravel service provider and facade",
