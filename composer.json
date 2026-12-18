@@ -1,0 +1,38 @@
+{
+    "name": "hashimshahid6/laravel-zatca",
+    "description": "ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP: Phase 1 TLV/Base64 QR code generation and decoding, VAT number validation.",
+    "keywords": ["laravel", "zatca", "fatoora", "saudi-arabia", "e-invoicing", "qr-code", "tlv", "vat"],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        { "name": "Muhammad Hashim", "homepage": "https://github.com/hashimshahid6" }
+    ],
+    "require": {
+        "php": "^8.1",
+        "ext-mbstring": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.0",
+        "illuminate/support": "^10.0 || ^11.0 || ^12.0"
+    },
+    "suggest": {
+        "illuminate/support": "Needed for the Laravel service provider and facade",
+        "chillerlan/php-qrcode": "Render the Base64 TLV string as a QR image",
+        "bacon/bacon-qr-code": "Alternative QR image renderer"
+    },
+    "autoload": {
+        "psr-4": { "Hashim\\Zatca\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Hashim\\Zatca\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Hashim\\Zatca\\Laravel\\ZatcaServiceProvider"],
+            "aliases": { "Zatca": "Hashim\\Zatca\\Laravel\\Zatca" }
+        }
+    },
+    "scripts": { "test": "phpunit" },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
