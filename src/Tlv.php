@@ -17,7 +17,7 @@ final class Tlv
     {
         $out = '';
         foreach ($fields as $tag => $value) {
-            if (!is_int($tag) || $tag < 1 || $tag > 255) {
+            if ($tag < 1 || $tag > 255) {
                 throw new InvalidArgumentException("TLV tag must be an integer between 1 and 255, got {$tag}.");
             }
             $length = strlen($value); // bytes, not characters (Arabic is multi-byte in UTF-8)

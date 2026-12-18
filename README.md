@@ -3,7 +3,7 @@
 [![tests](https://github.com/hashimshahid6/laravel-zatca/actions/workflows/tests.yml/badge.svg)](https://github.com/hashimshahid6/laravel-zatca/actions)
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Laravel](https://img.shields.io/badge/Laravel-11%20%7C%2012-ff2d20)
+![Laravel](https://img.shields.io/badge/Laravel-12-ff2d20)
 
 ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 
