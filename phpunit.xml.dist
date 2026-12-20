@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" bootstrap="vendor/autoload.php" colors="true" failOnWarning="true" cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="core"><file>tests/Phase1QrTest.php</file></testsuite>
+        <testsuite name="core"><file>tests/Phase1QrTest.php</file><file>tests/Phase2Test.php</file></testsuite>
         <testsuite name="laravel"><directory>tests/Laravel</directory></testsuite>
     </testsuites>
 </phpunit>

@@ -2,6 +2,13 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- `Phase2Qr`: 9-tag QR payload (invoice hash, signature, public key, optional certificate signature) with encoder and decoder.
+- `InvoiceHasher`: removes UBLExtensions, cac:Signature and the QR reference, canonicalizes (C14N), SHA-256 and Base64; `INITIAL_PREVIOUS_HASH` constant.
+- `InvoiceSigner`: secp256k1 key generation (for tests), ECDSA sign and verify, DER public key extraction.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added

@@ -7,7 +7,7 @@
 
 ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 
-**Status: v0.1, Phase 1 (generation phase).** Phase 2 (XML, signing, Fatoora API integration) is on the roadmap and is **not** implemented yet. This package is not an official ZATCA product; check your invoices against ZATCA's current technical specification before going live.
+**Status: v0.2, Phase 1 complete, Phase 2 building blocks.** The Phase 2 pieces below are tested for correctness against their own round trips, but a full Phase 2 integration (UBL XML builder, XAdES signature, certificates and the Fatoora API) is **not** implemented yet. This package is not an official ZATCA product; check your invoices against ZATCA's current technical specification before going live.
 
 ## What it does today
 
@@ -17,6 +17,27 @@ ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 - Converts timestamps to UTC (`2024-01-15T10:30:00Z`) and formats amounts to two decimals.
 - Validates the VAT number format (15 digits, starts and ends with 3).
 - Optional Laravel service provider and `Zatca` facade that read the seller details from config.
+
+## Phase 2 building blocks (v0.2)
+
+```php
+use Hashim\Zatca\{InvoiceHasher, InvoiceSigner, Phase1Qr, Phase2Qr};
+
+// 1. Hash your UBL invoice XML (removes UBLExtensions, cac:Signature and the QR reference first)
+$hash = InvoiceHasher::hash($invoiceXml);            // Base64 of the SHA-256 digest
+$pih  = InvoiceHasher::INITIAL_PREVIOUS_HASH;         // PIH value for your very first invoice
+
+// 2. Sign the hash with your ECDSA (secp256k1) private key
+$signature = InvoiceSigner::sign($hash, $privateKeyPem);
+$publicKey = InvoiceSigner::publicKeyDer($publicKeyPem);
+
+// 3. Build the Phase 2 QR (tags 1-9)
+$base = Phase1Qr::make('Bobs Records', '310122393500003', '2022-04-25T15:30:00Z', 1000, 150);
+$qr   = Phase2Qr::make($base, $hash, $signature, $publicKey, $certificateSignature);
+echo $qr->toBase64();
+```
+
+These helpers follow ZATCA's published approach, but ZATCA's validator is the final authority. **Test your output with ZATCA's SDK and the Fatoora sandbox before going live.** `InvoiceSigner::generateKeyPair()` is for tests and sandbox experiments; real invoices use the private key from your ZATCA-issued certificate.
 
 ## Install
 
@@ -83,7 +104,7 @@ The test suite includes a known sample payload, an Arabic round trip, and timezo
 
 ## Roadmap
 
-- [ ] Phase 2 tags 6-9 (invoice hash, ECDSA signature, public key, certificate signature)
+- [x] Phase 2 QR tags 6-9, invoice hash, ECDSA signing, initial previous-invoice hash (v0.2)
 - [ ] UBL 2.1 XML invoice builder
 - [ ] CSR generation and onboarding with the Fatoora sandbox
 - [ ] Clearance and reporting API client
