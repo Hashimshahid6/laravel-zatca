@@ -9,6 +9,7 @@ use InvalidArgumentException;
 /** Decimal-string money math (bcmath). Floats are never used for amounts. */
 final class Money
 {
+    /** @return numeric-string */
     public static function normalize(int|float|string $value, string $name = 'amount'): string
     {
         if (is_float($value)) {
@@ -19,26 +20,46 @@ final class Money
             throw new InvalidArgumentException("The {$name} must be a non-negative decimal number, got '{$value}'.");
         }
 
+        /** @var numeric-string $value */
         return $value;
     }
 
-    /** Round half up to 2 decimals. */
+    /**
+     * Round half up to 2 decimals.
+     *
+     * @param numeric-string $value
+     * @return numeric-string
+     */
     public static function round2(string $value): string
     {
         return bcadd($value, '0.005', 2);
     }
 
+    /**
+     * @param numeric-string $a
+     * @param numeric-string $b
+     * @return numeric-string
+     */
     public static function mul(string $a, string $b): string
     {
         return bcmul($a, $b, 8);
     }
 
+    /**
+     * @param numeric-string $a
+     * @param numeric-string $b
+     * @return numeric-string
+     */
     public static function add(string $a, string $b): string
     {
         return bcadd($a, $b, 2);
     }
 
-    /** At least 2 decimals, at most 6, trailing zeros trimmed beyond 2. */
+    /**
+     * At least 2 decimals, at most 6, trailing zeros trimmed beyond 2.
+     *
+     * @param numeric-string $value
+     */
     public static function price(string $value): string
     {
         $formatted = bcadd($value, '0', 6);
@@ -48,6 +69,7 @@ final class Money
         return $int . '.' . str_pad($dec, 2, '0');
     }
 
+    /** @param numeric-string $value */
     public static function quantity(string $value): string
     {
         return bcadd($value, '0', 6);

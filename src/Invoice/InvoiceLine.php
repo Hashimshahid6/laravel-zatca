@@ -8,8 +8,11 @@ use InvalidArgumentException;
 
 final class InvoiceLine
 {
+    /** @var numeric-string */
     public readonly string $quantity;
+    /** @var numeric-string */
     public readonly string $unitPrice;
+    /** @var numeric-string */
     public readonly string $vatRate;
 
     /**
@@ -48,12 +51,17 @@ final class InvoiceLine
         }
     }
 
-    /** Net amount of the line, rounded to 2 decimals. */
+    /**
+     * Net amount of the line, rounded to 2 decimals.
+     *
+     * @return numeric-string
+     */
     public function net(): string
     {
         return Money::round2(Money::mul($this->quantity, $this->unitPrice));
     }
 
+    /** @return numeric-string */
     public function tax(): string
     {
         return Money::round2(Money::mul($this->net(), bcdiv($this->vatRate, '100', 8)));

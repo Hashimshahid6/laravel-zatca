@@ -89,10 +89,5 @@ final class Invoice
         if ($this->kind !== self::KIND_INVOICE && ($this->billingReference === null || $this->noteReason === null)) {
             throw new InvalidArgumentException('Credit and debit notes need billingReference and noteReason.');
         }
-        foreach ($this->lines as $line) {
-            if (!$line instanceof InvoiceLine) {
-                throw new InvalidArgumentException('Every line must be an InvoiceLine.');
-            }
-        }
     }
 }

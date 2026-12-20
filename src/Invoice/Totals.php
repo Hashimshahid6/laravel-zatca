@@ -8,7 +8,7 @@ namespace Hashim\Zatca\Invoice;
 final class Totals
 {
     /**
-     * @param array<string, array{category: string, rate: string, taxable: string, tax: string, reasonCode: ?string, reason: ?string}> $subtotals
+     * @param array<string, array{category: string, rate: numeric-string, taxable: numeric-string, tax: numeric-string, reasonCode: ?string, reason: ?string}> $subtotals
      */
     private function __construct(
         public readonly string $lineExtension,
@@ -23,6 +23,7 @@ final class Totals
     public static function fromLines(Invoice $invoice): self
     {
         $net = '0.00';
+        /** @var array<string, array{category: string, rate: numeric-string, taxable: numeric-string, tax: numeric-string, reasonCode: ?string, reason: ?string}> $groups */
         $groups = [];
         foreach ($invoice->lines as $line) {
             $net = Money::add($net, $line->net());
