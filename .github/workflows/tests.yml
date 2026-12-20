@@ -17,7 +17,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring
+          extensions: mbstring, bcmath, dom, openssl
       - run: composer update --prefer-dist --no-interaction
       - run: vendor/bin/phpunit --testsuite core
 
@@ -36,7 +36,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring
+          extensions: mbstring, bcmath, dom, openssl
       - run: composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --dev --no-interaction --no-update
       - run: composer update --prefer-dist --no-interaction
       - run: vendor/bin/phpunit
@@ -48,7 +48,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring
+          extensions: mbstring, bcmath, dom, openssl
       - run: composer require "orchestra/testbench:^10.0" "phpstan/phpstan:^2.0" --dev --no-interaction --no-update
       - run: composer update --prefer-dist --no-interaction
       - run: vendor/bin/phpstan analyse --no-progress

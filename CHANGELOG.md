@@ -2,6 +2,15 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- UBL 2.1 invoice XML builder (`XmlBuilder`) with `Invoice`, `InvoiceLine` and `Party` value objects.
+- Simplified and standard invoices, credit notes (381) and debit notes (383) with billing reference and reason.
+- VAT categories S, Z, E and O with exemption reason codes; totals computed with bcmath, rounded half up to 2 decimals.
+- ICV and PIH reference elements; `XmlTools::withQr()` to insert the QR after hashing and signing.
+- Requires `ext-bcmath`, `ext-dom` and `ext-openssl`.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

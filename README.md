@@ -7,7 +7,7 @@
 
 ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 
-**Status: v0.2, Phase 1 complete, Phase 2 building blocks.** The Phase 2 pieces below are tested for correctness against their own round trips, but a full Phase 2 integration (UBL XML builder, XAdES signature, certificates and the Fatoora API) is **not** implemented yet. This package is not an official ZATCA product; check your invoices against ZATCA's current technical specification before going live.
+**Status: v0.3, Phase 1 complete, Phase 2 in progress.** You can now build the unsigned UBL 2.1 invoice XML, hash it, sign the hash and generate the Phase 2 QR. The XAdES signature block, certificate requests and the Fatoora API client are **not** implemented yet, so this is not a complete Phase 2 integration. This package is not an official ZATCA product; check your invoices against ZATCA's current technical specification before going live.
 
 ## What it does today
 
@@ -38,6 +38,38 @@ echo $qr->toBase64();
 ```
 
 These helpers follow ZATCA's published approach, but ZATCA's validator is the final authority. **Test your output with ZATCA's SDK and the Fatoora sandbox before going live.** `InvoiceSigner::generateKeyPair()` is for tests and sandbox experiments; real invoices use the private key from your ZATCA-issued certificate.
+
+## Invoice XML builder (v0.3)
+
+```php
+use Hashim\Zatca\Invoice\{Invoice, InvoiceLine, Party, XmlBuilder, XmlTools};
+
+$seller = new Party(
+    name: 'شركة المثال', registrationId: '1010010000', registrationScheme: 'CRN', vatNumber: '300000000000003',
+    street: 'King Fahd Road', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12345',
+);
+
+$invoice = new Invoice(
+    number: 'INV-0001',
+    uuid: '8e6000cf-1a98-4e65-a6f1-0e3d4f4f1b2c',
+    issuedAt: new DateTimeImmutable('2024-01-15 13:30:00'),   // Riyadh local time
+    supplier: $seller,
+    lines: [
+        new InvoiceLine('Item A', quantity: 2, unitPrice: '50.00'),                    // 15% VAT
+        new InvoiceLine('Export item', 1, '20', 0, 'Z', 'PCE', 'VATEX-SA-32', 'Export of goods'),
+    ],
+    counter: 1,                       // ICV: increases by 1 for every invoice
+    previousHash: $previousInvoiceHash, // PIH: leave null for your first invoice
+);
+
+$xml  = XmlBuilder::build($invoice);          // unsigned UBL 2.1 XML
+$hash = InvoiceHasher::hash($xml);            // then sign it and build the QR (see above)
+$xml  = XmlTools::withQr($xml, $qr->toBase64());   // the QR does not change the hash
+```
+
+Supported: simplified (B2C) and standard (B2B) invoices, credit notes (381) and debit notes (383) with a billing reference and reason, VAT categories S, Z, E and O, and totals calculated in decimal arithmetic (bcmath, round half up to 2 decimals), never floats.
+
+Not supported yet: line or document discounts and charges, prepayments, multiple currencies with exchange rates, delivery dates, and the signed `ext:UBLExtensions` block. Do not reformat the XML after hashing it.
 
 ## Install
 
@@ -105,7 +137,9 @@ The test suite includes a known sample payload, an Arabic round trip, and timezo
 ## Roadmap
 
 - [x] Phase 2 QR tags 6-9, invoice hash, ECDSA signing, initial previous-invoice hash (v0.2)
-- [ ] UBL 2.1 XML invoice builder
+- [x] UBL 2.1 XML invoice builder: invoices, credit and debit notes, VAT categories (v0.3)
+- [ ] Discounts and charges, prepayments
+- [ ] XAdES signature block (`ext:UBLExtensions`)
 - [ ] CSR generation and onboarding with the Fatoora sandbox
 - [ ] Clearance and reporting API client
 - [ ] Credit and debit notes
