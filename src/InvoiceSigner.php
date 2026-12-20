@@ -26,6 +26,9 @@ final class InvoiceSigner
         }
         openssl_pkey_export($key, $privatePem);
         $details = openssl_pkey_get_details($key);
+        if ($details === false || !is_string($privatePem)) {
+            throw new RuntimeException('Could not export the generated key.');
+        }
 
         return ['privateKey' => $privatePem, 'publicKey' => $details['key']];
     }
