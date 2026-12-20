@@ -63,7 +63,7 @@ final class InvoiceHasher
                 continue;
             }
             foreach (iterator_to_array($nodes) as $node) {
-                if ($node instanceof \DOMNode && !$node instanceof \DOMNameSpaceNode) {
+                if ($node instanceof \DOMNode) {
                     $node->parentNode?->removeChild($node);
                 }
             }
