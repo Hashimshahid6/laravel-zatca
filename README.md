@@ -7,7 +7,7 @@
 
 ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 
-**Status: v0.4. All the Phase 2 pieces exist, but they are not yet accepted by ZATCA's validator.** The invoice hashing, QR, totals and CSR fields follow ZATCA's published standards and are covered by tests. The XAdES signature block and the API client have only been tested against local certificates and a fake transport. Treat them as experimental until you have run them in the ZATCA sandbox.
+**Status: v0.4.1. Tested against ZATCA's developer sandbox (developer portal).** Simplified and standard invoices, credit and debit notes, zero-rated lines, discounts, charges and Arabic text all pass, including reporting and clearance. **The sandbox does not verify the cryptographic signature** (it also passed an invoice signed with the wrong key), so the XAdES block is still unproven. Validate with ZATCA's SDK and the simulation environment before production use.
 
 ## What it does today
 
@@ -82,7 +82,17 @@ new Invoice(/* ... */, allowanceCharges: [
 ]);
 ```
 
-## Onboarding, signing and submission (experimental)
+## Sandbox results (31 December 2026)
+
+| Checked | Result |
+|---|---|
+| CSR accepted and compliance / production CSID issued | Yes |
+| XML business rules, totals, VAT breakdown | Pass, no warnings in 10 compliance cases |
+| Invoice hash and QR consistency | Pass (wrong values are rejected) |
+| Reporting (simplified) and clearance (standard) | Reported / cleared |
+| Cryptographic signature and XAdES digests | **Not checked by the developer portal** |
+
+## Onboarding, signing and submission
 
 ```php
 // 1. Key and CSR. Store the private key securely.
@@ -111,7 +121,7 @@ Production use needs a production CSID (`requestProductionCsid()`) after the com
 
 ### Known open questions
 
-- ZATCA's Security Features standard describes QR tag 6 as the 32 hash bytes. This package writes the Base64 text, as other widely used libraries do.
+- ZATCA's Security Features standard describes QR tag 6 as the 32 hash bytes. This package writes the Base64 text, as other widely used libraries do; the developer sandbox accepts it.
 - The standard gives the signed-properties reference `Type` as `http://uri.etsi.org/01903#SignedProperties`. This package uses the XML-DSig value found in existing libraries.
 - The exact bytes ZATCA hashes for the signed properties are not defined precisely enough to confirm without the validator.
 
@@ -184,7 +194,8 @@ The test suite includes a known sample payload, an Arabic round trip, and timezo
 - [x] UBL 2.1 XML invoice builder: invoices, credit and debit notes, VAT categories (v0.3)
 - [x] Line and document discounts and charges (v0.4)
 - [x] CSR generation, XAdES signature block, Fatoora API client (v0.4, experimental)
-- [ ] Acceptance by ZATCA's sandbox validator
+- [x] XML, hash and QR accepted by ZATCA's developer sandbox (v0.4.1)
+- [ ] Cryptographic verification with ZATCA's SDK and the simulation environment
 - [ ] Prepayments, foreign currency, delivery dates
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md). Ideas and pull requests are welcome; please open an issue first for larger changes.

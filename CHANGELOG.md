@@ -2,6 +2,15 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-31
+
+### Fixed
+- Standard invoices now include the supply date (BR-KSA-15); new `supplyDate` argument on `Invoice`.
+- Discounts and charges now include a reason code (BR-KSA-19 and BR-KSA-20).
+
+### Verified
+- Compliance, reporting and clearance calls succeed against ZATCA's developer sandbox. It does not verify signatures.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

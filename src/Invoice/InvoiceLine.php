@@ -38,6 +38,8 @@ final class InvoiceLine
         int|float|string $charge = '0',
         public readonly string $discountReason = 'discount',
         public readonly string $chargeReason = 'charge',
+        public readonly string $discountReasonCode = '95',
+        public readonly string $chargeReasonCode = 'ZZZ',
     ) {
         if (trim($name) === '') {
             throw new InvalidArgumentException('Line item name must not be empty.');

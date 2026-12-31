@@ -73,6 +73,12 @@ final class XmlBuilder
         $this->party($this->cac($root, 'AccountingSupplierParty'), $inv->supplier, true);
         $this->party($this->cac($root, 'AccountingCustomerParty'), $inv->customer ?? new Party(''), false);
 
+        $supplyDate = $inv->supplyDate();
+        if ($supplyDate !== null) {
+            $delivery = $this->cac($root, 'Delivery');
+            $this->cbc($delivery, 'ActualDeliveryDate', $supplyDate->format('Y-m-d'));
+        }
+
         $payment = $this->cac($root, 'PaymentMeans');
         $this->cbc($payment, 'PaymentMeansCode', $inv->paymentMeansCode);
         if ($inv->noteReason !== null) {
@@ -80,7 +86,7 @@ final class XmlBuilder
         }
 
         foreach ($inv->allowanceCharges as $item) {
-            $ac = $this->allowanceCharge($root, $item->isCharge, $item->reason, $item->amount, $cur);
+            $ac = $this->allowanceCharge($root, $item->isCharge, $item->reasonCode, $item->reason, $item->amount, $cur);
             $this->taxCategory($ac, $item->category, bcadd($item->vatRate, '0', 2), null, null);
         }
 
@@ -112,10 +118,10 @@ final class XmlBuilder
             $this->cbc($el, 'InvoicedQuantity', Money::quantity($line->quantity), ['unitCode' => $line->unitCode]);
             $this->amount($el, 'LineExtensionAmount', $line->net(), $cur);
             if (bccomp($line->discount, '0', 2) > 0) {
-                $this->allowanceCharge($el, false, $line->discountReason, $line->discount, $cur);
+                $this->allowanceCharge($el, false, $line->discountReasonCode, $line->discountReason, $line->discount, $cur);
             }
             if (bccomp($line->charge, '0', 2) > 0) {
-                $this->allowanceCharge($el, true, $line->chargeReason, $line->charge, $cur);
+                $this->allowanceCharge($el, true, $line->chargeReasonCode, $line->chargeReason, $line->charge, $cur);
             }
             $lineTax = $this->cac($el, 'TaxTotal');
             $this->amount($lineTax, 'TaxAmount', $line->tax(), $cur);
@@ -135,10 +141,11 @@ final class XmlBuilder
         return $xml;
     }
 
-    private function allowanceCharge(DOMElement $parent, bool $isCharge, string $reason, string $amount, string $currency): DOMElement
+    private function allowanceCharge(DOMElement $parent, bool $isCharge, string $reasonCode, string $reason, string $amount, string $currency): DOMElement
     {
         $el = $this->cac($parent, 'AllowanceCharge');
         $this->cbc($el, 'ChargeIndicator', $isCharge ? 'true' : 'false');
+        $this->cbc($el, 'AllowanceChargeReasonCode', $reasonCode);
         $this->cbc($el, 'AllowanceChargeReason', $reason);
         $this->amount($el, 'Amount', $amount, $currency);
 

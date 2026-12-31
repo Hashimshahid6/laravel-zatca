@@ -141,6 +141,13 @@ final class InvoiceXmlTest extends TestCase
         $this->assertSame('Returned goods', $this->text($xp, '/i:Invoice/cac:PaymentMeans/cbc:InstructionNote'));
     }
 
+    public function test_standard_invoice_has_a_supply_date(): void
+    {
+        $xp = $this->xpath(XmlBuilder::build($this->invoice(null, ['type' => Invoice::STANDARD, 'customer' => $this->supplier()])));
+
+        $this->assertSame('2024-01-15', $this->text($xp, '/i:Invoice/cac:Delivery/cbc:ActualDeliveryDate'));
+    }
+
     public function test_standard_invoice_requires_customer(): void
     {
         $this->expectException(InvalidArgumentException::class);

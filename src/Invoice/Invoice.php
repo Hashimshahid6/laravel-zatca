@@ -42,6 +42,7 @@ final class Invoice
         public readonly ?string $billingReference = null,
         public readonly ?string $noteReason = null,
         public readonly array $allowanceCharges = [],
+        public readonly ?DateTimeInterface $supplyDate = null,
     ) {
         $this->validate();
     }
@@ -49,6 +50,12 @@ final class Invoice
     public function previousHash(): string
     {
         return $this->previousHash ?? InvoiceHasher::INITIAL_PREVIOUS_HASH;
+    }
+
+    /** Supply date: required on standard invoices (BR-KSA-15), where it defaults to the issue date. */
+    public function supplyDate(): ?DateTimeInterface
+    {
+        return $this->supplyDate ?? ($this->type === self::STANDARD ? $this->issuedAt : null);
     }
 
     public function typeName(): string
