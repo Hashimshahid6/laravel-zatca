@@ -79,6 +79,11 @@ final class XmlBuilder
             $this->cbc($payment, 'InstructionNote', $inv->noteReason);
         }
 
+        foreach ($inv->allowanceCharges as $item) {
+            $ac = $this->allowanceCharge($root, $item->isCharge, $item->reason, $item->amount, $cur);
+            $this->taxCategory($ac, $item->category, bcadd($item->vatRate, '0', 2), null, null);
+        }
+
         // TaxTotal 1: total VAT in the tax currency (SAR). TaxTotal 2: breakdown in the invoice currency.
         $tt1 = $this->cac($root, 'TaxTotal');
         $this->amount($tt1, 'TaxAmount', $totals->tax, 'SAR');
@@ -96,7 +101,8 @@ final class XmlBuilder
         $this->amount($lm, 'LineExtensionAmount', $totals->lineExtension, $cur);
         $this->amount($lm, 'TaxExclusiveAmount', $totals->taxExclusive, $cur);
         $this->amount($lm, 'TaxInclusiveAmount', $totals->taxInclusive, $cur);
-        $this->amount($lm, 'AllowanceTotalAmount', '0.00', $cur);
+        $this->amount($lm, 'AllowanceTotalAmount', $totals->allowanceTotal, $cur);
+        $this->amount($lm, 'ChargeTotalAmount', $totals->chargeTotal, $cur);
         $this->amount($lm, 'PrepaidAmount', '0.00', $cur);
         $this->amount($lm, 'PayableAmount', $totals->payable, $cur);
 
@@ -105,6 +111,12 @@ final class XmlBuilder
             $this->cbc($el, 'ID', (string) ($i + 1));
             $this->cbc($el, 'InvoicedQuantity', Money::quantity($line->quantity), ['unitCode' => $line->unitCode]);
             $this->amount($el, 'LineExtensionAmount', $line->net(), $cur);
+            if (bccomp($line->discount, '0', 2) > 0) {
+                $this->allowanceCharge($el, false, $line->discountReason, $line->discount, $cur);
+            }
+            if (bccomp($line->charge, '0', 2) > 0) {
+                $this->allowanceCharge($el, true, $line->chargeReason, $line->charge, $cur);
+            }
             $lineTax = $this->cac($el, 'TaxTotal');
             $this->amount($lineTax, 'TaxAmount', $line->tax(), $cur);
             $this->amount($lineTax, 'RoundingAmount', Money::add($line->net(), $line->tax()), $cur);
@@ -121,6 +133,16 @@ final class XmlBuilder
         }
 
         return $xml;
+    }
+
+    private function allowanceCharge(DOMElement $parent, bool $isCharge, string $reason, string $amount, string $currency): DOMElement
+    {
+        $el = $this->cac($parent, 'AllowanceCharge');
+        $this->cbc($el, 'ChargeIndicator', $isCharge ? 'true' : 'false');
+        $this->cbc($el, 'AllowanceChargeReason', $reason);
+        $this->amount($el, 'Amount', $amount, $currency);
+
+        return $el;
     }
 
     private function party(DOMElement $parent, Party $p, bool $isSupplier): void

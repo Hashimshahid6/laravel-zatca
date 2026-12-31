@@ -14,6 +14,10 @@ final class InvoiceLine
     public readonly string $unitPrice;
     /** @var numeric-string */
     public readonly string $vatRate;
+    /** @var numeric-string line discount, rounded to 2 decimals */
+    public readonly string $discount;
+    /** @var numeric-string line charge, rounded to 2 decimals */
+    public readonly string $charge;
 
     /**
      * @param string $category  S standard rated, Z zero rated, E exempt, O outside scope
@@ -30,6 +34,10 @@ final class InvoiceLine
         public readonly string $unitCode = 'PCE',
         public readonly ?string $exemptionReasonCode = null,
         public readonly ?string $exemptionReason = null,
+        int|float|string $discount = '0',
+        int|float|string $charge = '0',
+        public readonly string $discountReason = 'discount',
+        public readonly string $chargeReason = 'charge',
     ) {
         if (trim($name) === '') {
             throw new InvalidArgumentException('Line item name must not be empty.');
@@ -40,6 +48,12 @@ final class InvoiceLine
         $this->quantity = Money::normalize($quantity, 'quantity');
         $this->unitPrice = Money::normalize($unitPrice, 'unit price');
         $this->vatRate = Money::normalize($vatRate, 'VAT rate');
+        $this->discount = Money::round2(Money::normalize($discount, 'discount'));
+        $this->charge = Money::round2(Money::normalize($charge, 'charge'));
+        $gross = Money::add(Money::round2(Money::mul($this->quantity, $this->unitPrice)), $this->charge);
+        if (bccomp($this->discount, $gross, 2) > 0) {
+            throw new InvalidArgumentException('The line discount cannot exceed the line amount.');
+        }
 
         if ($category !== 'S') {
             if (bccomp($this->vatRate, '0', 2) !== 0) {
@@ -52,13 +66,15 @@ final class InvoiceLine
     }
 
     /**
-     * Net amount of the line, rounded to 2 decimals.
+     * Net amount of the line: quantity x price, minus discount, plus charge.
      *
      * @return numeric-string
      */
     public function net(): string
     {
-        return Money::round2(Money::mul($this->quantity, $this->unitPrice));
+        $gross = Money::round2(Money::mul($this->quantity, $this->unitPrice));
+
+        return Money::sub(Money::add($gross, $this->charge), $this->discount);
     }
 
     /** @return numeric-string */

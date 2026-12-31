@@ -18,6 +18,7 @@
         "phpunit/phpunit": "^10.5 || ^11.0"
     },
     "suggest": {
+        "ext-curl": "Needed for FatooraClient's default transport",
         "illuminate/support": "Needed for the Laravel service provider and facade",
         "chillerlan/php-qrcode": "Render the Base64 TLV string as a QR image",
         "bacon/bacon-qr-code": "Alternative QR image renderer"

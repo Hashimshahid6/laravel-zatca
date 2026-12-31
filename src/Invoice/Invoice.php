@@ -20,6 +20,7 @@ final class Invoice
 
     /**
      * @param list<InvoiceLine> $lines
+     * @param list<AllowanceCharge> $allowanceCharges document-level discounts and charges
      * @param int               $counter           invoice counter value (ICV), increases by 1 per invoice
      * @param string|null       $previousHash      PIH, the previous invoice's hash (Base64); defaults to the initial value
      * @param string|null       $billingReference  original invoice number, required for credit/debit notes
@@ -40,6 +41,7 @@ final class Invoice
         public readonly string $paymentMeansCode = '10',
         public readonly ?string $billingReference = null,
         public readonly ?string $noteReason = null,
+        public readonly array $allowanceCharges = [],
     ) {
         $this->validate();
     }

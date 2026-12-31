@@ -69,6 +69,16 @@ final class Money
         return $int . '.' . str_pad($dec, 2, '0');
     }
 
+    /**
+     * @param numeric-string $a
+     * @param numeric-string $b
+     * @return numeric-string
+     */
+    public static function sub(string $a, string $b): string
+    {
+        return bcsub($a, $b, 2);
+    }
+
     /** @param numeric-string $value */
     public static function quantity(string $value): string
     {

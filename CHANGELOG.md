@@ -2,6 +2,17 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-31
+
+### Added
+- Line discounts and charges; document-level discounts and charges (`AllowanceCharge`).
+- `CsrGenerator`: secp256k1 key and CSR with ZATCA's subject and extension fields.
+- `Certificate`, `XmlSigner`, `SignedInvoice`: XAdES signature block and QR (experimental).
+- `FatooraClient`: compliance, production CSID, reporting and clearance calls (experimental).
+
+### Changed
+- Invoice XML now includes `ChargeTotalAmount`.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

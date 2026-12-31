@@ -7,7 +7,7 @@
 
 ZATCA (Saudi Arabia) e-invoicing helpers for Laravel and plain PHP.
 
-**Status: v0.3, Phase 1 complete, Phase 2 in progress.** You can now build the unsigned UBL 2.1 invoice XML, hash it, sign the hash and generate the Phase 2 QR. The XAdES signature block, certificate requests and the Fatoora API client are **not** implemented yet, so this is not a complete Phase 2 integration. This package is not an official ZATCA product; check your invoices against ZATCA's current technical specification before going live.
+**Status: v0.4. All the Phase 2 pieces exist, but they are not yet accepted by ZATCA's validator.** The invoice hashing, QR, totals and CSR fields follow ZATCA's published standards and are covered by tests. The XAdES signature block and the API client have only been tested against local certificates and a fake transport. Treat them as experimental until you have run them in the ZATCA sandbox.
 
 ## What it does today
 
@@ -69,7 +69,51 @@ $xml  = XmlTools::withQr($xml, $qr->toBase64());   // the QR does not change the
 
 Supported: simplified (B2C) and standard (B2B) invoices, credit notes (381) and debit notes (383) with a billing reference and reason, VAT categories S, Z, E and O, and totals calculated in decimal arithmetic (bcmath, round half up to 2 decimals), never floats.
 
-Not supported yet: line or document discounts and charges, prepayments, multiple currencies with exchange rates, delivery dates, and the signed `ext:UBLExtensions` block. Do not reformat the XML after hashing it.
+Not supported yet: prepayments, multiple currencies with exchange rates, delivery dates and payable rounding. Do not reformat the XML after hashing it.
+
+## Discounts and charges
+
+```php
+new InvoiceLine('Item', 10, '100', discount: '100', charge: '25');   // line net = 925.00
+
+new Invoice(/* ... */, allowanceCharges: [
+    AllowanceCharge::discount('100'),               // document level, 15% category S
+    AllowanceCharge::charge('200', 'Delivery'),
+]);
+```
+
+## Onboarding, signing and submission (experimental)
+
+```php
+// 1. Key and CSR. Store the private key securely.
+$csr = (new CsrGenerator(
+    commonName: 'EGS1', organizationName: 'My Company', branchName: 'Riyadh Branch', vatNumber: '300000000000003',
+    solutionProvider: 'MyApp', model: 'POS', serialNumber: 'SN-1', location: 'RRRD2929', industry: 'Retail',
+    environment: CsrGenerator::SANDBOX,
+))->generate();
+
+// 2. Compliance certificate (OTP comes from the Fatoora portal)
+$client   = new FatooraClient(FatooraClient::SANDBOX);
+$response = $client->requestComplianceCsid($csr['csr'], $otp);
+$client   = $client->withCredentials($response['binarySecurityToken'], $response['secret']);
+$cert     = Certificate::fromSecurityToken($response['binarySecurityToken']);
+
+// 3. Sign: adds the XAdES block and the QR
+$signed = XmlSigner::sign(XmlBuilder::build($invoice), $cert, $csr['privateKey']);
+
+// 4. Submit
+$client->checkCompliance($signed->hash, $invoice->uuid, $signed->xml);
+$client->report($signed->hash, $invoice->uuid, $signed->xml);   // simplified
+$client->clear($signed->hash, $invoice->uuid, $signed->xml);    // standard
+```
+
+Production use needs a production CSID (`requestProductionCsid()`) after the compliance checks pass. Failed calls throw `FatooraException` with the HTTP status and ZATCA's response.
+
+### Known open questions
+
+- ZATCA's Security Features standard describes QR tag 6 as the 32 hash bytes. This package writes the Base64 text, as other widely used libraries do.
+- The standard gives the signed-properties reference `Type` as `http://uri.etsi.org/01903#SignedProperties`. This package uses the XML-DSig value found in existing libraries.
+- The exact bytes ZATCA hashes for the signed properties are not defined precisely enough to confirm without the validator.
 
 ## Install
 
@@ -138,11 +182,10 @@ The test suite includes a known sample payload, an Arabic round trip, and timezo
 
 - [x] Phase 2 QR tags 6-9, invoice hash, ECDSA signing, initial previous-invoice hash (v0.2)
 - [x] UBL 2.1 XML invoice builder: invoices, credit and debit notes, VAT categories (v0.3)
-- [ ] Discounts and charges, prepayments
-- [ ] XAdES signature block (`ext:UBLExtensions`)
-- [ ] CSR generation and onboarding with the Fatoora sandbox
-- [ ] Clearance and reporting API client
-- [ ] Credit and debit notes
+- [x] Line and document discounts and charges (v0.4)
+- [x] CSR generation, XAdES signature block, Fatoora API client (v0.4, experimental)
+- [ ] Acceptance by ZATCA's sandbox validator
+- [ ] Prepayments, foreign currency, delivery dates
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md). Ideas and pull requests are welcome; please open an issue first for larger changes.
 
