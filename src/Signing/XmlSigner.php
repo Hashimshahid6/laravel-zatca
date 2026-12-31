@@ -103,7 +103,8 @@ final class XmlSigner
         if ($root === null) {
             throw new InvalidArgumentException('Invoice has no root element.');
         }
-        if ((new DOMXPath($dom))->query("/*/*[local-name()='UBLExtensions']")?->length) {
+        $existing = (new DOMXPath($dom))->query("/*/*[local-name()='UBLExtensions']");
+        if ($existing !== false && $existing->length > 0) {
             throw new InvalidArgumentException('The invoice is already signed.');
         }
         $fragment = self::load($extensions)->documentElement;
@@ -127,7 +128,7 @@ final class XmlSigner
         $value = static function (string $query) use ($xp): string {
             $nodes = $xp->query($query);
             $node = $nodes === false ? null : $nodes->item(0);
-            if ($node === null) {
+            if (!$node instanceof \DOMNode) {
                 throw new InvalidArgumentException("The invoice is missing {$query}.");
             }
 

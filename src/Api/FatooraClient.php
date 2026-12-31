@@ -130,7 +130,7 @@ final class FatooraClient
             throw new FatooraException('Could not start the request.');
         }
         curl_setopt_array($handle, [
-            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_CUSTOMREQUEST => $method === '' ? 'POST' : $method,
             CURLOPT_HTTPHEADER => $lines,
             CURLOPT_POSTFIELDS => $body,
             CURLOPT_RETURNTRANSFER => true,

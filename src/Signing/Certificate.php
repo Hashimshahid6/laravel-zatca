@@ -83,7 +83,7 @@ final class Certificate
         $hex = strtolower((string) ($parsed['serialNumberHex'] ?? ''));
         $decimal = '0';
         foreach (str_split($hex) as $digit) {
-            $decimal = bcadd(bcmul($decimal, '16', 0), (string) hexdec($digit), 0);
+            $decimal = bcadd(bcmul($decimal, '16', 0), (string) (int) hexdec($digit), 0);
         }
 
         return $decimal;

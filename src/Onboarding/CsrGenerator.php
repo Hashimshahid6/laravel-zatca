@@ -32,7 +32,6 @@ final class CsrGenerator
         private readonly string $industry,
         private readonly string $invoiceTypes = '1100',
         private readonly string $environment = self::SANDBOX,
-        private readonly ?string $opensslConfig = null,
     ) {
         if (!VatNumber::isValid($vatNumber)) {
             throw new InvalidArgumentException('VAT number must be 15 digits, starting and ending with 3.');
